@@ -1,4 +1,4 @@
 const config = {
-  BASE_URL: "http://localhost:5001",
+  BASE_URL: "http://192.168.56.17:5001",
 };
 export default config;

@@ -6,6 +6,8 @@ services:
       context: ./client
     ports:
       - "3000:80"
+    environment:
+      - REACT_APP_API_URL=http://192.168.56.17:5001
     depends_on:
       - server
     restart: always

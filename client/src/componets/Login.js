@@ -11,22 +11,24 @@ const Login = () => {
   const naviagte = useNavigate();
   const dispath = useDispatch();
   const { isSignupButtonPressed } = location.state || {};
-
   const [inputs, setInputs] = useState({
     name: "",
     email: "",
     password: "",
   });
   const [isSignup, setIsSignup] = useState(isSignupButtonPressed || false);
+
   const handleChange = (e) => {
     setInputs((prevState) => ({
       ...prevState,
       [e.target.name]: e.target.value,
     }));
   };
+
   useEffect(() => {
     setIsSignup(isSignupButtonPressed);
   }, [isSignupButtonPressed]);
+
   const sendRequest = async (type = "login") => {
     console.log("inside send req");
     console.log(`${config.BASE_URL}/api/users/${type}`);
@@ -37,7 +39,6 @@ const Login = () => {
         password: inputs.password,
       })
       .catch((err) => console.log(err));
-
     const data = await res.data;
     console.log("return");
     console.log(data);
@@ -49,16 +50,41 @@ const Login = () => {
     console.log(inputs);
     if (isSignup) {
       sendRequest("signup")
-        .then((data) => localStorage.setItem("userId", data.user._id))
+        .then((data) => {
+          console.log("Signup response:", data);
+          const userId = data?.data?.user?._id || data?.user?._id;
+          console.log("User ID:", userId);
+          if (userId) {
+            localStorage.setItem("userId", userId);
+          }
+          return data;
+        })
         .then(() => dispath(authActions.login()))
-        .then(() => naviagte("/blogs"));
+        .then(() => naviagte("/blogs"))
+        .catch((err) => {
+          console.error("Signup error:", err);
+          alert("Signup failed. Please try again.");
+        });
     } else {
       sendRequest()
-        .then((data) => localStorage.setItem("userId", data.user._id))
+        .then((data) => {
+          console.log("Login response:", data);
+          const userId = data?.data?.user?._id || data?.user?._id;
+          console.log("User ID:", userId);
+          if (userId) {
+            localStorage.setItem("userId", userId);
+          }
+          return data;
+        })
         .then(() => dispath(authActions.login()))
-        .then(() => naviagte("/blogs"));
+        .then(() => naviagte("/blogs"))
+        .catch((err) => {
+          console.error("Login error:", err);
+          alert("Login failed. Please check your credentials.");
+        });
     }
   };
+
   return (
     <div>
       <form onSubmit={handleSubmit}>
